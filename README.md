@@ -20,6 +20,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6d1429" alt="MIT License"></a>
 </p>
 
+**Contents:** [The story](#the-story-scene-by-scene) · [Try it](#try-it-in-a-minute) · [Run it](#run-it-yourself) · [How it works](#how-it-works) · [Tech stack](#tech-stack) · [Contributing](#contributing) · [License](#license-and-credits) · [Author](#author)
+
 ## The story, scene by scene
 
 ```mermaid
@@ -85,7 +87,8 @@ Every scene is a plain list of blocks: position, size and material. A single ins
 | [`js/scene.js`](js/scene.js) | The Three.js scene, scrolling and typing |
 | [`js/page.js`](js/page.js) | The saved product name and the starter command, which work without 3D |
 | [`tools/stamp.mjs`](tools/stamp.mjs) | Marks CSS and JS with a fingerprint, so visitors never get old files with a new page |
-| [`tools/check.mjs`](tools/check.mjs) | Checks the fingerprints and that every linked file exists |
+| [`tools/check.mjs`](tools/check.mjs) | Checks the fingerprints, that scripts parse and that every linked file exists |
+| [`eslint.config.mjs`](eslint.config.mjs) | The lint rules |
 | [`vendor/three`](vendor/three), [`fonts`](fonts) | Three.js 0.180.0 and Outfit, stored here with their licenses |
 
 It also covers the less visible cases:
@@ -94,12 +97,36 @@ It also covers the less visible cases:
 - **No WebGL:** the page still reads properly, with coloured sections in place of the scene.
 - **Slower computers:** it draws at a lower resolution if the frame rate drops.
 
-## Change something
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) follows a scroll from the page to the blocks, and shows how to add a product.
 
-Run `node tools/stamp.mjs` after editing a CSS or JS file, then `node tools/check.mjs`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details, and [CHANGELOG.md](CHANGELOG.md) lists what has changed.
+## Tech stack
+
+| Part | What it uses |
+| --- | --- |
+| Page | HTML, CSS and JavaScript modules, with no framework or build step |
+| 3D | [Three.js](https://threejs.org) 0.180.0 |
+| Type | [Outfit](https://fonts.google.com/specimen/Outfit) |
+| Tools | Node 22, only for the checks |
+| Hosting | Cloudflare Pages |
+
+## Contributing
+
+Run these after a change. They need Node 22.13 or later:
+
+```sh
+node tools/stamp.mjs         # after editing CSS or JS
+node tools/check.mjs         # fingerprints, scripts and links
+npx --yes eslint@10.17.0 .   # lint
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the details, and [CHANGELOG.md](CHANGELOG.md) lists what has changed. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems [privately](SECURITY.md).
 
 ## License and credits
 
 The code is under the [MIT License](LICENSE), so you can use it in your own projects.
 
 [Three.js](https://threejs.org) is under the [MIT License](vendor/three/LICENSE). [Outfit](https://fonts.google.com/specimen/Outfit) is under the [SIL Open Font License](fonts/outfit-OFL.txt).
+
+## Author
+
+Made by Rajan Bhattarai, [@cdrrazan](https://github.com/cdrrazan). More at [cdrrazan.com](https://cdrrazan.com).
