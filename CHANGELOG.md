@@ -1,5 +1,20 @@
 # Changelog
 
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The site has no version numbers, so releases go by date.
+
+## Unreleased
+
+### Added
+
+- An architecture guide, and comments on everything the scripts export.
+- Lint rules, weekly updates for GitHub Actions and a pinned Node version.
+- Project instructions for Claude Code.
+
+### Changed
+
+- The code of conduct is now the Contributor Covenant 2.1.
+- Security reports go to an email address, because the private GitHub form was not available.
+
 ## 2026-12-23
 
 First release.
