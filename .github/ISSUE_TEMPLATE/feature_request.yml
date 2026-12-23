@@ -1,0 +1,16 @@
+name: Suggest an idea
+description: A new scene, product or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it make better?
+    validations:
+      required: true
