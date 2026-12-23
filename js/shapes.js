@@ -1,7 +1,23 @@
 // Every shape the blocks can make. A shape is a relief lying on the x/z plane:
 // each block is [x, z, width, depth, bottom, height, colour], and block 0 is the base.
 // Colours are materials: metal and rough go from 0 to 1, glow 1 is a lamp, glow 2 is a wall with lit windows.
+
+/**
+ * A material for a block.
+ * @typedef {{hex: string, rough: number, metal: number, glow: number}} Material
+ *
+ * One block: [x, z, width, depth, bottom, height, material].
+ * @typedef {[number, number, number, number, number, number, Material]} Block
+ *
+ * Words on a product screen: [text, x, z, size, height, CSS colour, 'center' or nothing for left].
+ * @typedef {[string, number, number, number, number, string, string?]} Label
+ *
+ * A finished shape. w and d are the footprint used to fit it on screen.
+ * @typedef {{blocks: Block[], w: number, d: number, labels?: Label[], cars?: number}} Shape
+ */
+
 const mat = (hex, rough = .5, metal = 0, glow = 0) => ({ hex, rough, metal, glow });
+/** Every material on the site, by name. @type {Record<string, Material>} */
 export const C = {
   case: mat('#33272a', .38, .9), slab: mat('#171013', .42, .8), ink: mat('#2a1118', .5), wine: mat('#6d1429', .42),
   crimson: mat('#b3202f', .38), copper: mat('#e38c5e', .28, 1), blush: mat('#dba89b', .48), bone: mat('#f0e7dd', .5),
@@ -10,6 +26,7 @@ export const C = {
 };
 
 // ---------- keyboard ----------
+// A key is written code|label|width, where code is KeyboardEvent.code and width defaults to one key.
 const row = s => s.split(' ').map(k => { const [code, label, w] = k.split('|'); return { code, label, w: +w || 1 }; });
 const letters = s => [...s].map(c => `Key${c}|${c}`).join(' ');
 const ROWS = [
@@ -19,7 +36,9 @@ const ROWS = [
   row(`ShiftLeft|shift|2.25 ${letters('ZXCVBNM')} Comma|, Period|. Slash|/ ShiftRight|shift|2.75`),
   row('ControlLeft|ctrl|1.25 AltLeft|alt|1.25 MetaLeft|cmd|1.25 Space|codev.ing|6.25 MetaRight|cmd|1.25 AltRight|alt|1.25 Fn|fn|1.25 ControlRight|ctrl|1.25'),
 ];
-export const keys = [];           // {code, label} for block i + 1
+/** The keys in block order: keys[i] is block i + 1, because block 0 is the case. @type {{code: string, label: string, w: number}[]} */
+export const keys = [];
+/** The opening keyboard. Building it also fills `keys`. @type {Shape} */
 export const keyboard = (() => {
   const out = [[0, 0, 15.9, 5.9, -.5, .8, C.case]];
   ROWS.forEach((r, j) => {
@@ -43,6 +62,7 @@ const LINES = [
   '2 2.4b 1.2w 2.8r', '2 1.8p 2.2w', '1 .5y', '1 2.2p 1b 4w', '2 1.6b 2.8r 1.2w', '2 3b 1.4y 2w', '0 .5y',
 ];
 const TOK = { p: C.blush, w: C.bone, y: C.copper, r: C.crimson, b: C.smoke };
+/** The code editor. @type {Shape} */
 export const code = (() => {
   const b = [[0, 0, 13, 10.6, -.4, .5, C.slab], [0, -4.8, 12.6, .7, .1, .22, C.case]];
   [C.crimson, C.copper, C.blush].forEach((c, i) => b.push([-5.9 + i * .55, -4.8, .34, .34, .3, .22, c]));
@@ -63,6 +83,7 @@ export const code = (() => {
 // Labels are [text, x, z, size, height, colour, align] and sit on top of the blocks.
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const DARK = '#2a1118', LIGHT = '#fffaf4', SOFT = '#8a6f6c';
+// A browser window around a product's own blocks and labels.
 const browser = (body, labels) => ({
   w: 14.4, d: 10,
   blocks: [[0, 0, 14.4, 10, -.5, .5, C.case], [0, 0, 14, 9.6, -.1, .2, C.white], [0, -4.4, 14, .8, .06, .1, C.mist],
@@ -71,6 +92,7 @@ const browser = (body, labels) => ({
   labels: [['codev.ing', 0, -4.4, .27, .23, SOFT, 'center'], ...labels],
 });
 
+/** The products a visitor can pick. The keys match the values of the `kind` radio buttons in index.html. @type {Record<string, Shape>} */
 export const products = {
   web: browser([
     [-5.5, .45, 2.7, 8.3, .1, .16, C.wine], [-5.5, -2.1, 2.3, .62, .25, .12, C.copper],
@@ -134,9 +156,10 @@ export const products = {
 };
 
 // ---------- city ----------
+/** The city. Blocks from index `cars` on are traffic. @type {Shape} */
 export const city = (() => {
   const n = 13, b = [[0, 0, 13.6, 13.6, -.5, .6, C.slab]];
-  let s = 7;
+  let s = 7;            // a fixed seed, so every visitor gets the same city
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     if (i % 4 === 2 || j % 5 === 2) continue;     // streets
@@ -156,6 +179,12 @@ const FONT = {
   n: 'hpljh', o: 'ehhhe', p: 'uhugg', q: 'ehlid', r: 'uhuih', s: 'fge1u', t: 'v4444', u: 'hhhhe', v: 'hhha4', w: 'hhlrh', x: 'ha4ah', y: 'ha444', z: 'v248v',
   0: 'ejlpe', 1: '4c44e', 2: 'u1egv', 3: 'u1e1u', 4: 'iiv22', 5: 'vgu1u', 6: 'eguhe', 7: 'v1244', 8: 'ehehe', 9: 'ehf1e', '.': '00004', '-': '00e00', '!': '44404', '?': 'u1604', '&': 'cicid',
 };
+/**
+ * Spells a name in blocks. Accents are dropped, characters without a glyph are skipped, and an empty result becomes "?".
+ * @param {string} text
+ * @returns {Shape}
+ * @example spell('codev.ing')
+ */
 export function spell(text) {
   const chars = [...text.toLowerCase().normalize('NFD')].filter(c => FONT[c] || c === ' ').join('').trim() || '?';
   // Six letters fit on a line. Short words share one; a dot starts a new line in a long name.
