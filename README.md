@@ -15,4 +15,4 @@ After changing a stylesheet or script, run `node tools/stamp.mjs`. It updates th
 - `js/scene.js`: the Three.js scene, scrolling and typing
 - `js/page.js`: the saved product name and the command at the end, which work without 3D
 - `og.jpg`: the picture shown when the link is shared
-- `vendor/three`, `fonts`: Three.js 0.180.0, Newsreader and Instrument Sans, self-hosted with their licences
+- `vendor/three`, `fonts`: Three.js 0.180.0 and Outfit, self-hosted with their licences

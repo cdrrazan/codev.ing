@@ -117,7 +117,7 @@ async function start() {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     keys.forEach((k, i) => {
-      g.font = `700 ${k.label.length > 1 ? (k.label.length > 6 ? 24 : 34) : 56}px "Instrument Sans", Arial, sans-serif`;
+      g.font = `700 ${k.label.length > 1 ? (k.label.length > 6 ? 24 : 34) : 56}px Outfit, Arial, sans-serif`;
       g.fillText(k.label, (i % GRID + .5) * CELL, (Math.floor(i / GRID) + .53) * CELL);
     });
     letters.needsUpdate = true;
@@ -195,7 +195,7 @@ async function start() {
     const LINE = 72, W = 1024, cv = document.createElement('canvas'), g = cv.getContext('2d'), pos = [], uv = [], idx = [];
     const rows = Math.ceil(shape.labels.length / 2);
     cv.width = W; cv.height = rows * LINE;
-    g.font = '600 48px "Instrument Sans", Arial, sans-serif';
+    g.font = '600 48px Outfit, Arial, sans-serif';
     g.textBaseline = 'middle';
     shape.labels.forEach(([text, x, z, size, y, color, align], i) => {
       const cx = (i % 2) * W / 2, cy = (i >> 1) * LINE, w = Math.min(W / 2 - 8, g.measureText(text).width + 8), k = size / 40;
@@ -468,7 +468,7 @@ async function start() {
   }
 
   // Wait briefly for the fonts, then prepare every texture and shader before the first frame.
-  const fonts = document.fonts ? Promise.all([document.fonts.load('700 60px "Instrument Sans"'), document.fonts.load('600 48px "Instrument Sans"')]) : null;
+  const fonts = document.fonts ? Promise.all([document.fonts.load('700 60px Outfit'), document.fonts.load('600 48px Outfit')]) : null;
   await Promise.race([fonts, new Promise(done => setTimeout(done, 1500))]).catch(() => {});
   drawLetters();
   Object.values(packed).forEach(writeLabels);
