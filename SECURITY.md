@@ -1,12 +1,17 @@
 # Security policy
 
-Only the current version on `main`, which is what [codev.ing](https://codev.ing) serves, gets security fixes.
+## Supported versions
+
+| Version | Gets security fixes |
+| --- | --- |
+| `main`, which is what [codev.ing](https://codev.ing) serves | Yes |
+| Older commits, forks and copies | No |
 
 ## Report a problem
 
 Please don't describe a vulnerability in a public issue.
 
-[Report it privately on GitHub](https://github.com/cdrrazan/codev.ing/security/advisories/new). Say what the problem is, how to reproduce it and what someone could do with it. If that page isn't available, open an issue that only asks for a private way to get in touch.
+Email <github@rajan.dev>. Say what the problem is, how to reproduce it and what someone could do with it.
 
 ## What the site handles
 
