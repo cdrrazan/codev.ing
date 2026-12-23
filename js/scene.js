@@ -10,11 +10,11 @@ try {
 } catch { document.documentElement.classList.add('no3d'); }
 if (renderer) start();
 
-function start() {
+async function start() {
   const N = Math.max(200, ...[keyboard, code, city, ...Object.values(products)].map(s => s.blocks.length));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const mix = (a, b, t) => a + (b - a) * t;
-  const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const ease = t => t * t * (3 - 2 * t);
   const rand = Array.from({ length: N }, (_, i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); });
 
   // Pad a shape to N blocks. Spare blocks hide inside visible ones, so they split off when it comes apart.
@@ -190,12 +190,8 @@ function start() {
   group.add(mesh);
 
   // ---------- words on the product screens ----------
-  const words = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
-  words.renderOrder = 2;
-  group.add(words);
-  let wordsFor = null;
+  // All four are made and sent to the graphics card before the first frame, so none of it interrupts a scroll.
   function writeLabels(shape) {
-    wordsFor = shape;
     const LINE = 72, W = 1024, cv = document.createElement('canvas'), g = cv.getContext('2d'), pos = [], uv = [], idx = [];
     const rows = Math.ceil(shape.labels.length / 2);
     cv.width = W; cv.height = rows * LINE;
@@ -210,14 +206,15 @@ function start() {
       uv.push(cx / W, 1 - cy / cv.height, (cx + w) / W, 1 - cy / cv.height, (cx + w) / W, 1 - (cy + LINE) / cv.height, cx / W, 1 - (cy + LINE) / cv.height);
       idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
     });
-    words.geometry.dispose();
-    words.geometry = new THREE.BufferGeometry().setIndex(idx)
-      .setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    words.material.map?.dispose();
-    words.material.map = new THREE.CanvasTexture(cv);
-    words.material.map.colorSpace = THREE.SRGBColorSpace;
-    words.material.map.anisotropy = 8;
-    words.material.needsUpdate = true;
+    const map = new THREE.CanvasTexture(cv);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    shape.words = new THREE.Mesh(
+      new THREE.BufferGeometry().setIndex(idx).setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)),
+      new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
+    shape.words.renderOrder = 2;
+    group.add(shape.words);
+    renderer.initTexture(map);
   }
 
   // ---------- typing ----------
@@ -290,30 +287,44 @@ function start() {
   addEventListener('pageshow', () => { product = packed[chosen()]; dirty = true; });
   function startSwap(stage, old) {
     before = old; swapAt = stage; dirty = true;
-    swap = calm.matches || Math.abs(T - stage) > .05 ? 1 : 0;
+    swap = calm.matches || Math.abs(T - stage) > .9 ? 1 : 0;
   }
 
   // ---------- scroll ----------
   const stages = [...document.querySelectorAll('.stage')], end = document.querySelector('.solid'), head = document.getElementById('top');
-  let T = 0, want = 0, tops = [], endTop = 0, dirty = true;
+  let T = 0, speed = 0, want = 0, tops = [], endTop = 0, dirty = true;
   const view = { w: 1, h: 1, W: 1, H: 1, phone: false };
+  const copies = stages.map(s => s.firstElementChild), shown = [];
+  let ratio = 0, seen = '';
   function measure() {
     view.w = canvas.clientWidth; view.h = canvas.clientHeight; view.phone = view.w < 821;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-    renderer.setSize(view.w, view.h, false);
-    camera.aspect = view.w / view.h;
-    camera.updateProjectionMatrix();
-    view.H = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360);
-    view.W = view.H * camera.aspect;
+    ratio ||= Math.max(1, Math.min(devicePixelRatio, 1.75, Math.sqrt(5e6 / (view.w * view.h))));
+    // Resizing the canvas is slow, and phones report a resize whenever the address bar moves.
+    const now = [view.w, view.h, ratio].join();
+    if (now !== seen) {
+      seen = now;
+      renderer.setPixelRatio(ratio);
+      renderer.setSize(view.w, view.h, false);
+      camera.aspect = view.w / view.h;
+      camera.updateProjectionMatrix();
+      view.H = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360);
+      view.W = view.H * camera.aspect;
+    }
     tops = stages.map(s => s.offsetTop);
     endTop = end.offsetTop;
     onScroll();
   }
   function onScroll() {
     want = 0;
-    for (let i = 1; i < tops.length; i++) want += clamp((scrollY - tops[i] + innerHeight) / innerHeight);
+    // Each change is spread over one and a half screens of scrolling.
+    for (let i = 1; i < tops.length; i++) want += clamp((scrollY - tops[i]) / view.h / 1.5 + 1);
     if (calm.matches) want = Math.round(want);
-    head.classList.toggle('dark', want > 1.5 && want < 2.5);
+    // Words fade out before they reach the menu, and in once the last ones have gone.
+    stages.forEach((stage, i) => {
+      const leave = scrollY - (tops[i] + stage.offsetHeight - view.h), enter = scrollY - tops[i] + view.h * .62;
+      const show = Math.min(clamp(1 - leave / (view.h * .2)), i ? clamp(enter / (view.h * .4)) : 1).toFixed(3);
+      if (shown[i] !== show) copies[i].style.opacity = shown[i] = show;
+    });
     head.style.position = scrollY > endTop - 80 ? 'absolute' : '';
     dirty = true;
   }
@@ -324,32 +335,53 @@ function start() {
 
   // ---------- frame ----------
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), qx = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-  const p = new THREE.Vector3(), s = new THREE.Vector3(), m3 = new THREE.Vector3(), c = new THREE.Color(), bg = new THREE.Color();
+  const bg = new THREE.Color();
   const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
   let born = 0, last = 0, lit = 0;
 
-  // Move p/s/c/m3 from shape A to shape B; returns how far the block has turned.
+  // One block's place, size, colour and finish.
+  const block = () => ({ p: new THREE.Vector3(), s: new THREE.Vector3(), c: new THREE.Color(), f: new THREE.Vector3() });
+  const from = block(), to = block(), old = block(), next = block(), out = block(), { p, s, c } = out;
+  const read = (S, i, o) => { o.p.copy(S.p[i]); o.s.copy(S.s[i]); o.c.copy(S.c[i]); o.f.copy(S.f3[i]); };
+
+  // Move a block from a to b; returns how far it has turned.
   // Blocks leave in a wave from left to right and flip half a turn, which lands a box exactly square.
-  function blend(A, B, i, f) {
-    const late = i ? clamp(A.p[i].x / A.w + .5) * .5 + rand[i] * .14 : 0;
-    const t = ease(clamp(f * 1.64 - late));
-    p.lerpVectors(A.p[i], B.p[i], t);
-    s.lerpVectors(A.s[i], B.s[i], t);
-    c.lerpColors(A.c[i], B.c[i], t);
-    m3.lerpVectors(A.f3[i], B.f3[i], t);
-    if (i && t > 0 && t < 1) p.y += Math.sin(t * Math.PI) * (2 + rand[i] * 2.4);
+  function blend(a, b, o, i, f) {
+    const late = i ? clamp(a.p.x / 15 + .5) * .42 + rand[i] * .12 : 0;
+    const t = ease(clamp(f * 1.54 - late)), arc = i ? Math.sin(t * Math.PI) * (1.6 + rand[i] * 2) : 0;
+    o.p.lerpVectors(a.p, b.p, t);
+    o.s.lerpVectors(a.s, b.s, t);
+    o.c.lerpColors(a.c, b.c, t);
+    o.f.lerpVectors(a.f, b.f, t);
+    o.p.y += arc;
     return t;
+  }
+
+  // If this machine can't keep up, draw fewer pixels rather than drop frames.
+  let slow = 0, counted = 0;
+  function watch(ms) {
+    if (ms > 200) return;
+    slow += ms;
+    if (++counted < 45) return;
+    if (slow / counted > 21 && ratio > 1) {
+      ratio = Math.max(1, ratio - .35);
+      if (sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.setScalar(1024); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+      measure();
+    }
+    slow = counted = 0;
   }
 
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(.05, (now - last) / 1000);
+    const ms = now - last, dt = Math.min(.05, ms / 1000);
     last = now;
     if (document.hidden || scrollY > endTop) return;
     born ||= now;
     demo(now - born);
     const intro = calm.matches ? 9 : (now - born) / 1000;
-    T = calm.matches ? want : Math.abs(want - T) < .0005 ? want : mix(T, want, 1 - Math.exp(-dt * 7));
+    // A spring with no bounce: it eases in as well as out, so wheel steps don't show.
+    if (calm.matches || (Math.abs(want - T) < .0004 && Math.abs(speed) < .002)) { T = want; speed = 0; }
+    else { speed += ((want - T) * 64 - 16 * speed) * dt; T = clamp(T + speed * dt, 0, shapes().length - 1); }
     if (swap < 1) swap = Math.min(1, swap + dt / 1.3);
     let moving = T !== want || swap < 1 || intro < 2.2 || (!calm.matches && T > 2 && T < 4);
     for (let i = 0; i < press.length; i++) {
@@ -359,18 +391,29 @@ function start() {
       if (goal[i]) moving = true;
     }
     if (!calm.matches && sway.distanceTo(mouse) > .001) { sway.lerp(mouse, 1 - Math.exp(-dt * 5)); moving = true; }
-    if (!moving && !dirty) return;
+    if (!moving && !dirty) { slow = counted = 0; return; }
+    if (intro > 2.5) watch(ms);
     dirty = false;
 
     const all = shapes(), a = Math.min(all.length - 2, Math.floor(T)), f = T - a, A = all[a], B = all[a + 1];
-    const swapping = swap < 1 && Math.abs(T - swapAt) < .05;
+    const swapping = swap < 1 && (a === swapAt || a + 1 === swapAt);
     const busy = Math.min(clamp(T - 2), clamp(4 - T)), secs = now / 1000;
     for (let i = 0; i < N; i++) {
-      let turn;
-      if (swapping) turn = blend(before, all[swapAt], i, swap);
-      else turn = blend(A, B, i, f);
+      let turn = 0;
+      read(A, i, from);
+      read(B, i, to);
+      if (swapping) {
+        const o = a === swapAt ? from : to;
+        read(before, i, old);
+        read(all[swapAt], i, next);
+        turn = blend(old, next, o, i, swap);
+        // The swap's own flip only shows while its shape is the one in view.
+        if (Math.abs(T - swapAt) > .5) turn = 0;
+      }
+      const move = blend(from, to, out, i, f);
+      if (move > 0 && move < 1) turn += move;
       if (a === 0) {
-        const k = board.parent[i], stay = 1 - clamp(turn * 4);
+        const k = board.parent[i], stay = 1 - clamp(move * 4);
         if (k) {
           p.y -= press[k - 1] * .3 * stay;
           const drop = 1 - clamp((intro - (keyboard.blocks[k][0] + 8) * .055 - rand[k] * .3) / .6);
@@ -384,21 +427,23 @@ function start() {
           if (city.blocks[k][2] < .4) p.z = mix(p.z, along, g); else p.x = mix(p.x, along, g);
         }
       }
-      if (i && turn > 0 && turn < 1) q.setFromAxisAngle(rand[i] < .7 ? X : Z, turn * Math.PI);
+      if (i && turn % 1) q.setFromAxisAngle(rand[i] < .7 ? X : Z, turn * Math.PI);
       else q.identity();
       mesh.setMatrixAt(i, m.compose(p, q, one));
       mesh.setColorAt(i, c);
       size.setXYZ(i, s.x, s.y, s.z);
-      finish.setXYZ(i, m3.x, m3.y, m3.z);
+      finish.setXYZ(i, out.f.x, out.f.y, out.f.z);
     }
     mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = size.needsUpdate = finish.needsUpdate = true;
     // The city lights come on once it is standing.
     lit = calm.matches ? .6 : busy > .8 ? mix(lit, .6, 1 - Math.exp(-dt * .8)) : mix(lit, .02, 1 - Math.exp(-dt * 6));
     uniforms.uLit.value = lit;
     uniforms.uTime.value = calm.matches ? 0 : secs;
-    if (wordsFor !== product && product.labels) writeLabels(product);
-    words.material.opacity = clamp(1 - Math.abs(T - 2) * 7) * clamp(swap * 6 - 5);
-    words.visible = words.material.opacity > 0;
+    for (const shape of Object.values(packed)) {
+      const w = shape.words;
+      w.material.opacity = shape === product ? clamp(1 - Math.abs(T - 2) * 7) * (swapAt === 2 ? clamp(swap * 6 - 5) : 1) : 0;
+      w.visible = w.material.opacity > 0;
+    }
     uniforms.uShow.value = a === 0 ? 1 - clamp(f * 5) : 0;
 
     const g = ease(f), P = POSE[a], Q = POSE[a + 1];
@@ -414,18 +459,21 @@ function start() {
       .multiply(qx.setFromAxisAngle(Y, mix(P.turn, Q.turn, g) + sway.x * .16));
     bg.lerpColors(P.bg, Q.bg, g);
     back.material.uniforms.bg.value.copy(bg);
+    head.classList.toggle('dark', bg.g > .2);
     back.material.uniforms.at.value.set(group.position.x / view.W * 2, group.position.y / view.H * 2 + .15);
     back.material.uniforms.aspect.value = view.w / view.h;
     sun.intensity = mix(P.sun, Q.sun, g);
     scene.environmentIntensity = mix(P.env, Q.env, g);
-    document.body.style.backgroundColor = '#' + bg.getHexString();
     renderer.render(scene, camera);
   }
 
+  // Wait briefly for the fonts, then prepare every texture and shader before the first frame.
+  const fonts = document.fonts ? Promise.all([document.fonts.load('700 60px "Instrument Sans"'), document.fonts.load('600 48px "Instrument Sans"')]) : null;
+  await Promise.race([fonts, new Promise(done => setTimeout(done, 1500))]).catch(() => {});
   drawLetters();
-  document.fonts?.load('700 60px "Instrument Sans"').then(drawLetters, () => {});
-  document.fonts?.load('600 48px "Instrument Sans"').then(() => { wordsFor = null; dirty = true; }, () => {});
+  Object.values(packed).forEach(writeLabels);
   measure();
   T = want;
+  await renderer.compileAsync(scene, camera);
   requestAnimationFrame(frame);
 }

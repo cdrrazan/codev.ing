@@ -40,7 +40,7 @@ header .go{border:1px solid currentColor;border-radius:99px;padding:0 22px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 32px;border:0;border-radius:99px;background:var(--bone);color:var(--ink);font-family:inherit;font-size:17px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer;transition:background .25s}
 .btn:hover{background:var(--copper)}
 
-.stage{height:190vh;height:190svh}
+.stage{height:210vh;height:210svh}
 .pin{position:sticky;top:0;height:100vh;height:100svh;padding:calc(var(--bar) + 92px) var(--gut) 32px;display:flex;flex-direction:column;justify-content:center}
 .copy{display:grid;gap:26px;justify-items:start;width:min(39vw,580px)}
 .next{display:grid;gap:16px;justify-items:start;margin-top:8px}
