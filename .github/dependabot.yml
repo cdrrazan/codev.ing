@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # GitHub Actions are the only dependencies with a manifest. Three.js is vendored and updated by hand.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: ci

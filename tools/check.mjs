@@ -13,7 +13,8 @@ const run = (args, input) => {
 run(['tools/stamp.mjs', '--check']);
 for (const f of readdirSync(root + 'js')) run(['--input-type=module', '--check'], readFileSync(`${root}js/${f}`));
 
-const pages = ['index.html', 'css/site.css', ...readdirSync(root).filter(f => f.endsWith('.md'))];
+const guides = folder => readdirSync(root + folder).filter(f => f.endsWith('.md')).map(f => folder + f);
+const pages = ['index.html', 'css/site.css', ...guides(''), ...guides('docs/')];
 for (const page of pages) {
   const text = readFileSync(root + page, 'utf8'), base = new URL(page, 'file:///');
   for (const [, a, b, c] of text.matchAll(/(?:src|href)="([^"]+)"|\]\(([^)\s]+)\)|url\(([^)]+)\)/g)) {

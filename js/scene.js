@@ -1,3 +1,5 @@
+// The 3D scene: it draws the shapes from shapes.js and moves between them as the page scrolls.
+// docs/ARCHITECTURE.md explains how the parts fit together.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../vendor/three/RoundedBoxGeometry.js';
 import { keyboard, keys, code, products, city, spell } from './shapes.js';
@@ -10,6 +12,7 @@ try {
 } catch { document.documentElement.classList.add('no3d'); }
 if (renderer) start();
 
+/** Builds the scene and starts the frame loop. Only runs when WebGL is available. */
 async function start() {
   const N = Math.max(200, ...[keyboard, code, city, ...Object.values(products)].map(s => s.blocks.length));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -17,7 +20,11 @@ async function start() {
   const ease = t => t * t * (3 - 2 * t);
   const rand = Array.from({ length: N }, (_, i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); });
 
-  // Pad a shape to N blocks. Spare blocks hide inside visible ones, so they split off when it comes apart.
+  /**
+   * Pads a shape to N blocks. Spare blocks hide inside visible ones, so they split off when it comes apart.
+   * @param {import('./shapes.js').Shape} shape
+   * @returns {object} the shape plus, per block: p centre, s size, c colour, f3 finish (metal, rough, glow), parent source block
+   */
   function pack(shape) {
     const real = shape.blocks.length, p = [], s = [], c = [], f3 = [], parent = [];
     for (let i = 0; i < N; i++) {
@@ -110,6 +117,7 @@ async function start() {
   sheet.width = sheet.height = GRID * CELL;
   const letters = new THREE.CanvasTexture(sheet);
   letters.anisotropy = 4;
+  /** Draws every key label into the sheet. Needs Outfit to be loaded, or the letters fall back to Arial. */
   function drawLetters() {
     const g = sheet.getContext('2d');
     g.clearRect(0, 0, sheet.width, sheet.height);
@@ -190,7 +198,10 @@ async function start() {
   group.add(mesh);
 
   // ---------- words on the product screens ----------
-  // All four are made and sent to the graphics card before the first frame, so none of it interrupts a scroll.
+  /**
+   * Draws a product's labels into one texture and adds them to the scene as shape.words.
+   * All four are made and sent to the graphics card before the first frame, so none of it interrupts a scroll.
+   */
   function writeLabels(shape) {
     const LINE = 72, W = 1024, cv = document.createElement('canvas'), g = cv.getContext('2d'), pos = [], uv = [], idx = [];
     const rows = Math.ceil(shape.labels.length / 2);
@@ -223,7 +234,9 @@ async function start() {
   const line = document.getElementById('typedText');
   if (matchMedia('(pointer: coarse)').matches) line.textContent = 'Tap the keys. The keyboard is live.';
   let typed = '', lastUser = -1e9;
+  // Holds key i down for `hold` milliseconds.
   const hit = (i, now, hold = 130) => { goal[i] = 1; until[i] = now + hold; dirty = true; };
+  /** Adds a character to the typed line, or removes one for 'Backspace'. Keeps the last 28. */
   function write(ch) {
     typed = ch === 'Backspace' ? typed.slice(0, -1) : (typed + ch).slice(-28);
     line.textContent = typed;
@@ -242,6 +255,7 @@ async function start() {
   addEventListener('blur', () => until.fill(0));
 
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(), at = new THREE.Vector3(), mouse = new THREE.Vector2(), sway = new THREE.Vector2();
+  /** Returns the index of the key under a pointer event, or -1. The keys are flat enough to test one plane instead of every block. */
   function keyUnder(e) {
     if (T > .3) return -1;
     ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / view.h * 2), camera);
@@ -285,6 +299,7 @@ async function start() {
   nameField.addEventListener('input', () => { const old = word; word = pack(spell(nameField.value)); startSwap(4, old); });
   // Going back to the page can restore an earlier choice without a change event.
   addEventListener('pageshow', () => { product = packed[chosen()]; dirty = true; });
+  /** Morphs the shape at `stage` from `old` to its new version, or switches at once when it is out of view or motion is reduced. */
   function startSwap(stage, old) {
     before = old; swapAt = stage; dirty = true;
     swap = calm.matches || Math.abs(T - stage) > .9 ? 1 : 0;
@@ -296,6 +311,7 @@ async function start() {
   const view = { w: 1, h: 1, W: 1, H: 1, phone: false };
   const copies = stages.map(s => s.firstElementChild), shown = [];
   let ratio = 0, seen = '';
+  /** Reads the layout after a resize or a change in page height. */
   function measure() {
     view.w = canvas.clientWidth; view.h = canvas.clientHeight; view.phone = view.w < 821;
     ratio ||= Math.max(1, Math.min(devicePixelRatio, 1.75, Math.sqrt(5e6 / (view.w * view.h))));
@@ -314,6 +330,7 @@ async function start() {
     endTop = end.offsetTop;
     onScroll();
   }
+  /** Turns the scroll position into a target stage (want) and fades each section's words. */
   function onScroll() {
     want = 0;
     // Each change is spread over one and a half screens of scrolling.
@@ -371,6 +388,7 @@ async function start() {
     slow = counted = 0;
   }
 
+  /** Draws one frame. T is the position between stages: 1.5 is halfway from the code to the product. Skips the work when nothing moves. */
   function frame(now) {
     requestAnimationFrame(frame);
     const ms = now - last, dt = Math.min(.05, ms / 1000);
