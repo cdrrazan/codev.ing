@@ -8,6 +8,8 @@ It is a static site with no build step. Run it with any file server:
 
 Then open http://localhost:8000. To deploy, serve this folder as it is.
 
+After changing a stylesheet or script, run `node tools/stamp.mjs`. It updates the `?v=` marks in `index.html` so returning visitors get the new files straight away.
+
 - `index.html`, `css/site.css`: the words and the layout
 - `js/shapes.js`: every shape the blocks can make, as plain lists of sizes and materials
 - `js/scene.js`: the Three.js scene, scrolling and typing
