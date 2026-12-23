@@ -17,6 +17,7 @@
   <a href="https://github.com/cdrrazan/codev.ing/actions/workflows/check.yml"><img src="https://github.com/cdrrazan/codev.ing/actions/workflows/check.yml/badge.svg" alt="Checks"></a>
   <img src="https://img.shields.io/badge/three.js-0.180.0-4b0f1f" alt="Three.js 0.180.0">
   <img src="https://img.shields.io/badge/build_step-none-e38c5e" alt="No build step">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-6d1429" alt="MIT License"></a>
 </p>
 
 ## The story, scene by scene
@@ -97,6 +98,8 @@ It also covers the less visible cases:
 
 Run `node tools/stamp.mjs` after editing a CSS or JS file, then `node tools/check.mjs`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details, and [CHANGELOG.md](CHANGELOG.md) lists what has changed.
 
-## Credits
+## License and credits
+
+The code is under the [MIT License](LICENSE), so you can use it in your own projects.
 
 [Three.js](https://threejs.org) is under the [MIT License](vendor/three/LICENSE). [Outfit](https://fonts.google.com/specimen/Outfit) is under the [SIL Open Font License](fonts/outfit-OFL.txt).

@@ -11,6 +11,7 @@ First release.
 - A starter command that uses the name you typed.
 - Links to shipti.me for a launch countdown, in a bar at the top and in the shipping scene.
 - A share image, a visual README, contribution guides, templates and an automatic check.
+- The MIT License.
 
 ### Changed
 
