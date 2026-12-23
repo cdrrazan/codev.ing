@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>codev.ing</title>
+<meta name="claude:search" content="Showcase site about developers building whole products themselves. A 3D keyboard you can type on comes apart as you scroll and rebuilds itself as code, a product with real screens, a city whose windows light up, and any name you give it in copper. Burgundy, bone and copper, lit like a studio photograph.">
+<meta name="description" content="Developers build whole products themselves. Watch one go from a keyboard to a city of people using it, then put your name on yours.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4b0f1f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header id="top">
+  <a class="mark" href="#keys">codev.ing</a>
+  <nav aria-label="Main">
+    <a href="#coding">Coding</a>
+    <a href="#building">Building</a>
+    <a href="#shipping">Shipping</a>
+    <a class="go" href="#begin">Begin</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="stage hero" id="keys">
+    <div class="pin">
+      <div class="copy">
+        <h1>Build the whole thing yourself</h1>
+        <div class="lead">
+          <p>Everything you need is already under your hands. Scroll, and watch this keyboard become a product people use.</p>
+          <a class="btn" href="#coding">See it happen</a>
+        </div>
+      </div>
+      <p class="typed" id="typed"><span id="typedText">Go on, type something</span></p>
+    </div>
+  </section>
+
+  <section class="stage" id="coding">
+    <div class="pin">
+      <div class="copy">
+        <h2>Make one thing work</h2>
+        <p>Not the whole plan. One button that does what it says. From then on you are improving a product instead of imagining one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage on-light" id="building">
+    <div class="pin">
+      <div class="copy">
+        <h2>Then make it something you would pay for</h2>
+        <p>That lives in the details most people skip: the empty screen, the error that explains itself, the half second you shaved off.</p>
+        <fieldset id="kinds">
+          <legend>What would you build?</legend>
+          <label><input type="radio" name="kind" id="kind-web" value="web" checked><span>Web app</span></label>
+          <label><input type="radio" name="kind" id="kind-mobile" value="mobile"><span>Mobile app</span></label>
+          <label><input type="radio" name="kind" id="kind-store" value="store"><span>Online store</span></label>
+          <label><input type="radio" name="kind" id="kind-tool" value="tool"><span>Internal tool</span></label>
+        </fieldset>
+        <p class="note">Screens show sample data.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="shipping">
+    <div class="pin">
+      <div class="copy">
+        <h2>Ship it, and the lights come on</h2>
+        <p>Every window is someone using what you made. You will never meet most of them. They will be glad you finished it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" id="name">
+    <div class="pin">
+      <div class="copy">
+        <h2>Put your name on it</h2>
+        <p>Nobody has to give you permission. Type a name and see it in copper.</p>
+        <label class="sr" for="product">Name your product</label>
+        <input id="product" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" value="codev.ing">
+      </div>
+    </div>
+  </section>
+
+  <section class="solid steps">
+    <h2>You are closer than you think</h2>
+    <p class="sub">Four moments tell you it is time to move on. None of them is “when it is perfect”.</p>
+    <ol>
+      <li><h3>Planning is done</h3><p>when you can name one person who has the problem, and say in a sentence what changes for them.</p></li>
+      <li><h3>Coding is done</h3><p>when the main thing works from start to finish, even if it is ugly and only runs on your machine.</p></li>
+      <li><h3>Building is done</h3><p>when someone else can use it without you in the room, including when they get it wrong.</p></li>
+      <li><h3>Shipping is done</h3><p>when it is live, you hear about it if it breaks, and you can release a fix the same day.</p></li>
+    </ol>
+  </section>
+
+  <section class="solid begin" id="begin">
+    <h2>The first line is the hardest, so here it is</h2>
+    <div class="cmd">
+      <code id="cmd">mkdir codev-ing &amp;&amp; cd codev-ing &amp;&amp; git init</code>
+      <button class="btn" id="copy" type="button">Copy</button>
+    </div>
+    <p id="copied" role="status">Paste it into your terminal. The second line is yours.</p>
+  </section>
+</main>
+
+<footer>
+  <a class="mark" href="#keys">codev.ing</a>
+  <nav aria-label="Footer">
+    <a href="#coding">Coding</a><a href="#building">Building</a><a href="#shipping">Shipping</a><a href="#name">Name yours</a>
+  </nav>
+</footer>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>
