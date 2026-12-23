@@ -43,6 +43,8 @@ header .go{border:1px solid currentColor;border-radius:99px;padding:0 22px}
 .stage{height:190vh;height:190svh}
 .pin{position:sticky;top:0;height:100vh;height:100svh;padding:calc(var(--bar) + 92px) var(--gut) 32px;display:flex;flex-direction:column;justify-content:center}
 .copy{display:grid;gap:26px;justify-items:start;width:min(39vw,580px)}
+.next{display:grid;gap:16px;justify-items:start;margin-top:8px}
+.next p{font-weight:600}
 .on-light{color:var(--ink)}
 .hero .pin{justify-content:space-between}
 .hero .copy{width:100%;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px 5vw;align-items:end}
