@@ -1,18 +1,102 @@
-# codev.ing
+<p align="center">
+  <a href="https://codev.ing"><img src="docs/scroll.webp" width="900" alt="Scrolling through codev.ing: a 3D keyboard comes apart and becomes code, then a web app, then a city at night, then the name codev.ing in copper"></a>
+</p>
 
-A 3D showcase of developers building their own products. One set of blocks starts as a keyboard you can type on, then rebuilds itself as code, a product with real screens, a city whose lights come on, and any name you type, in copper.
+<h1 align="center">codev.ing</h1>
 
-It is a static site with no build step. Run it with any file server:
+<p align="center">
+  A 3D showcase of developers building whole products themselves.<br>
+  One set of blocks starts as a keyboard and rebuilds itself as you scroll.
+</p>
 
-    python3 -m http.server 8000
+<p align="center">
+  <a href="https://codev.ing"><b>Open the live site</b></a>
+</p>
 
-Then open http://localhost:8000. To deploy, serve this folder as it is.
+<p align="center">
+  <a href="https://github.com/cdrrazan/codev.ing/actions/workflows/check.yml"><img src="https://github.com/cdrrazan/codev.ing/actions/workflows/check.yml/badge.svg" alt="Checks"></a>
+  <img src="https://img.shields.io/badge/three.js-0.180.0-4b0f1f" alt="Three.js 0.180.0">
+  <img src="https://img.shields.io/badge/build_step-none-e38c5e" alt="No build step">
+</p>
 
-After changing a stylesheet or script, run `node tools/stamp.mjs`. It updates the `?v=` marks in `index.html` so returning visitors get the new files straight away.
+## The story, scene by scene
 
-- `index.html`, `css/site.css`: the words and the layout
-- `js/shapes.js`: every shape the blocks can make, as plain lists of sizes and materials
-- `js/scene.js`: the Three.js scene, scrolling and typing
-- `js/page.js`: the saved product name and the command at the end, which work without 3D
-- `og.jpg`: the picture shown when the link is shared
-- `vendor/three`, `fonts`: Three.js 0.180.0 and Outfit, self-hosted with their licences
+```mermaid
+flowchart LR
+  A[Keyboard<br>type on it] --> B[Code<br>make one thing work] --> C[Product<br>pick what you'd build] --> D[City<br>the lights come on] --> E[Your name<br>in copper]
+```
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/coding.jpg" alt="Lines of code made of coloured blocks on a dark slab"><br><b>Coding.</b> The keys become lines of code.</td>
+    <td width="50%"><img src="docs/shipping.jpg" alt="A city at night with lit windows"><br><b>Shipping.</b> The product becomes a city, and its windows light up.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/name.jpg" alt="The name codev.ing spelled in copper blocks"><br><b>Naming.</b> Type a name and the blocks spell it. It also goes into the starter command at the end.</td>
+    <td align="center"><img src="docs/phone.jpg" width="230" alt="The first screen on a phone, with the keyboard below the headline"><br><b>On a phone.</b> Tap the keys instead of typing.</td>
+  </tr>
+</table>
+
+### Four products from the same blocks
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/web.jpg" alt="A web app dashboard with revenue, orders and a sales chart"><br><b>Web app</b></td>
+    <td width="50%"><img src="docs/mobile.jpg" alt="Two phones showing a daily checklist and a focus timer"><br><b>Mobile app</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/store.jpg" alt="An online store with eight products"><br><b>Online store</b></td>
+    <td><img src="docs/tool.jpg" alt="A task board with four columns"><br><b>Internal tool</b></td>
+  </tr>
+</table>
+
+The screens show sample data.
+
+## Try it in a minute
+
+1. Open [codev.ing](https://codev.ing) and type something. The keys move.
+2. Scroll slowly and watch the keyboard come apart.
+3. Pick a mobile app, an online store or an internal tool.
+4. Name your product, then copy the command at the end of the page.
+
+Built something and committed it to main? [Count down to launch on shipti.me](https://shipti.me/).
+
+## Run it yourself
+
+There is nothing to install or build. Serve the folder with any file server:
+
+```sh
+git clone https://github.com/cdrrazan/codev.ing.git
+cd codev.ing
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## How it works
+
+Every scene is a plain list of blocks: position, size and material. A single instanced mesh holds all of them, and scrolling moves each block from its place in one list to its place in the next.
+
+| File | What it does |
+| --- | --- |
+| [`index.html`](index.html), [`css/site.css`](css/site.css) | The words and the layout |
+| [`js/shapes.js`](js/shapes.js) | Every shape the blocks can make |
+| [`js/scene.js`](js/scene.js) | The Three.js scene, scrolling and typing |
+| [`js/page.js`](js/page.js) | The saved product name and the starter command, which work without 3D |
+| [`tools/stamp.mjs`](tools/stamp.mjs) | Marks CSS and JS with a fingerprint, so visitors never get old files with a new page |
+| [`tools/check.mjs`](tools/check.mjs) | Checks the fingerprints and that every linked file exists |
+| [`vendor/three`](vendor/three), [`fonts`](fonts) | Three.js 0.180.0 and Outfit, stored here with their licenses |
+
+It also covers the less visible cases:
+
+- **Reduced motion:** scenes switch without flying blocks when the visitor's system asks for less movement.
+- **No WebGL:** the page still reads properly, with coloured sections in place of the scene.
+- **Slower computers:** it draws at a lower resolution if the frame rate drops.
+
+## Change something
+
+Run `node tools/stamp.mjs` after editing a CSS or JS file, then `node tools/check.mjs`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details, and [CHANGELOG.md](CHANGELOG.md) lists what has changed.
+
+## Credits
+
+[Three.js](https://threejs.org) is under the [MIT License](vendor/three/LICENSE). [Outfit](https://fonts.google.com/specimen/Outfit) is under the [SIL Open Font License](fonts/outfit-OFL.txt).
